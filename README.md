@@ -48,3 +48,31 @@ Hotkey + clipboard ─────┘                                           
 | DOCX/PPTX/XLSX/ODT... -> PDF | LibreOffice | **Wajib terpasang** |
 | **Gabung** PDF/PPTX/DOCX | PyMuPDF (+ LibreOffice untuk file Office) | Masukan: foto, PDF, dokumen Office. Urutan diatur di dialog |
 | **Gabung** Teks | bawaan | txt, md, csv, log, json; diberi header nama file |
+
+## 2. Struktur folder
+```
+main.py  requirements.txt  setup.bat  run.bat  run_silent.bat  build_exe.bat
+scripts/ create_shortcut.ps1  autostart.ps1
+tests/   test_services.py  test_merge.py
+radialdrop/
+  app.py controller.py config.py models.py hotkey.py mousehook.py winshell.py worker.py autostart.py
+  services/ common converter merger compressor deleter transfer buffer external
+  ui/       radial_menu orb toast dialogs theme
+```
+ 
+## 3. Instalasi
+1. Python 3.10-3.13 **64-bit** (centang Add python.exe to PATH; `py --version` harus jalan).
+2. Opsional: LibreOffice (DOCX/PPTX -> PDF dan gabung file Office), Ghostscript (kompres PDF lebih kuat).
+3. Dobel-klik `setup.bat` (membuat `.venv`, memasang dependensi termasuk pywin32).
+4. Jalankan `run_silent.bat` (tanpa console) atau `run.bat` (untuk debug).
+5. Shortcut: `powershell -ExecutionPolicy Bypass -File scripts\create_shortcut.ps1`
+6. Autostart: `powershell -ExecutionPolicy Bypass -File scripts\autostart.ps1` (atau centang di Pengaturan).
+7. Cek dependensi: klik kanan ikon tray > Cek dependensi.
+ 
+## 4. Cara pakai & tes
+- **Ctrl+klik** file di Explorer -> donat muncul di kursor. Klik slot (atau tekan 1-6), Esc/klik di luar = tutup.
+- **Convert**: foto.png -> JPG. **Gabung**: pilih beberapa foto -> Ctrl+klik -> Gabung > PDF -> atur urutan & nama -> Gabung.
+- **Kompres**: beberapa file -> ZIP; folder -> 7z; JPG -> Gambar lossy.
+- **Hapus**: Recycle Bin (konfirmasi); Permanen (wajib centang pengertian).
+- **Salin**: Clipboard lalu Ctrl+V di Explorer, atau `Ctrl+Alt+V` untuk pilih folder. **Pindah**: Pilih folder; coba nama bentrok.
+- Tes logika: `pip install pytest` lalu `python -m pytest -q tests`.
