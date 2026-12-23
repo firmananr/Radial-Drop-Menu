@@ -1,8 +1,10 @@
-# Radial-Drop-Menu Windows 10/11
-Aplikasi untuk mengolah file dengan cepat: drop file ke dropzone, lalu pilih aksinya lewat menu melingkar (radial menu).
-Pilih file di Explorer lalu **Ctrl + klik kiri** (atau drag file ke orb, atau hotkey) -> muncul **donat 6 slot**
-di kursor: **Convert, Gabung, Kompres, Salin, Pindah, Hapus**. Tengah donat = batal.
-Slot bertanda `>` membuka submenu (mis. Gabung > PDF / PPTX / DOCX / Teks).
+# RadialDrop - Radial Drop Menu untuk Windows 10/11
+
+Aplikasi untuk mengolah file dengan cepat: pilih file di Explorer, lalu
+**Ctrl + klik kiri** (atau tekan hotkey, atau drag file ke orb yang opsional)
+dan pilih aksinya lewat menu melingkar (donat) 6 slot: **Convert, Gabung,
+Kompres, Salin, Pindah, Hapus**. Tengah donat = batal. Slot bertanda `>`
+membuka submenu (mis. Gabung > PDF / PPTX / DOCX / Teks).
 
 ## 1. Arsitektur & stack
 Berikut ini arsitektur & stack yang digunakan serta bagaimanan alur aplikasinya
@@ -50,14 +52,53 @@ Hotkey + clipboard ─────┘                                           
 | **Gabung** Teks | bawaan | txt, md, csv, log, json; diberi header nama file |
 
 ## 2. Struktur folder
-```
-main.py  requirements.txt  setup.bat  run.bat  run_silent.bat  build_exe.bat
-scripts/ create_shortcut.ps1  autostart.ps1
-tests/   test_services.py  test_merge.py
-radialdrop/
-  app.py controller.py config.py models.py hotkey.py mousehook.py winshell.py worker.py autostart.py
-  services/ common converter merger compressor deleter transfer buffer external
-  ui/       radial_menu orb toast dialogs theme
+```text
+radialdrop_project/
+|-- radialdrop/
+|   |-- services/
+|   |   |-- __init__.py
+|   |   |-- buffer.py
+|   |   |-- common.py
+|   |   |-- compressor.py
+|   |   |-- converter.py
+|   |   |-- deleter.py
+|   |   |-- external.py
+|   |   |-- merger.py
+|   |   `-- transfer.py
+|   |-- ui/
+|   |   |-- __init__.py
+|   |   |-- dialogs.py
+|   |   |-- orb.py
+|   |   |-- radial_menu.py
+|   |   |-- theme.py
+|   |   `-- toast.py
+|   |-- __init__.py
+|   |-- app.py
+|   |-- autostart.py
+|   |-- config.py
+|   |-- controller.py
+|   |-- hotkey.py
+|   |-- logging_setup.py
+|   |-- models.py
+|   |-- mousehook.py
+|   |-- winshell.py
+|   `-- worker.py
+|-- scripts/
+|   |-- autostart.ps1
+|   `-- create_shortcut.ps1
+|-- tests/
+|   |-- __init__.py
+|   |-- test_merge.py
+|   `-- test_services.py
+|-- build_exe.bat
+|-- main.py
+|-- NOTICE.md
+|-- README.md
+|-- requirements-dev.txt
+|-- requirements.txt
+|-- run.bat
+|-- run_silent.bat
+`-- setup.bat
 ```
  
 ## 3. Instalasi
@@ -76,3 +117,22 @@ radialdrop/
 - **Hapus**: Recycle Bin (konfirmasi); Permanen (wajib centang pengertian).
 - **Salin**: Clipboard lalu Ctrl+V di Explorer, atau `Ctrl+Alt+V` untuk pilih folder. **Pindah**: Pilih folder; coba nama bentrok.
 - Tes logika: `pip install pytest` lalu `python -m pytest -q tests`.
+
+## 5. Troubleshooting
+- **Ctrl+klik tidak memunculkan donat**: pastikan jendelanya Explorer (bukan Desktop), pywin32 terpasang (`pip install pywin32`), dan Pemicu mouse tidak kosong di Pengaturan. Aplikasi sumber yang dijalankan sebagai admin tidak bisa dibaca dari proses non-admin (UIPI): jalankan RadialDrop sebagai admin juga.
+- **Donat muncul tiap Ctrl+klik saat memilih banyak file**: ganti pemicu ke `Alt` atau `Ctrl+Alt`.
+- **Donat tidak muncul saat drag ke orb**: UIPI (lihat atas) atau aplikasi layar penuh eksklusif. Pakai hotkey.
+- **DPI scaling**: Qt6 per-monitor DPI aware. Bila buram/bergeser: Properties exe > Compatibility > Change high DPI settings.
+- **Hotkey gagal**: kombinasi dipakai aplikasi lain; ubah di Pengaturan.
+- **LibreOffice tidak ditemukan**: install atau isi path soffice.exe di Pengaturan. Konversi pertama bisa 10-30 detik.
+- **Dialog pilih folder di belakang**: alt-tab; terjadi bila fokus dicuri aplikasi lain.
+- **Gagal ke Recycle Bin**: drive jaringan/USB sering tak punya; pakai hapus permanen (dengan konfirmasi).
+- Log: tray > Buka file log (`%APPDATA%\RadialDrop\logs\radialdrop.log`).
+ 
+## Lisensi & disclaimer
+- Lisensi proyek: karena memakai PyMuPDF dan pdf2docx. Daftar pihak ketiga ada di `NOTICE.md`.
+- Perangkat lunak ini diberikan **apa adanya, tanpa jaminan apa pun**. Hapus permanen, timpa, dan pindah file dapat menyebabkan
+  kehilangan data. Gunakan salinan file untuk mencoba dan tanggung sendiri risikonya.
+- Tidak ada pengumpulan atau pengiriman data: aplikasi tidak memiliki kode jaringan. Hook mouse hanya mendeteksi
+  modifier + klik di Explorer dan bukan keylogger; kodenya terbuka untuk diperiksa.
+- Proyek eksperimental; belum diuji luas di Windows.
